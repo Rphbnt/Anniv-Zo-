@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joyeux Anniversaire Zoé ! 🎉</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts : Pacifico & Fredoka & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'pacifico': ['Pacifico', 'cursive'],
+                        'fredoka': ['Fredoka', 'sans-serif'],
+                        'poppins': ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        'zoe-pink': '#FF6B9E',
+                        'zoe-coral': '#FF8E72',
+                        'zoe-gold': '#FFD166',
+                        'zoe-lavender': '#B388EB',
+                        'zoe-mint': '#06D6A0',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Styles personnalisés pour les animations festives */
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #fff0f5 0%, #f3e8ff 50%, #fffbeb 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        /* Canvas plein écran pour les confettis et feux d'artifice */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Animation du titre principal */
+        @keyframes floatTitle {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+        .animate-title {
+            animation: floatTitle 4s ease-in-out infinite;
+        }
+
+        /* Flamme de bougie vacillante */
+        @keyframes flicker {
+            0%, 100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+            25% { transform: scale(1.08, 0.95) rotate(2deg); opacity: 0.95; }
+            50% { transform: scale(0.95, 1.05) rotate(-1deg); opacity: 1; }
+            75% { transform: scale(1.05, 0.98) rotate(3deg); opacity: 0.9; }
+        }
+        .candle-flame {
+            transform-origin: bottom center;
+            animation: flicker 0.8s infinite alternate;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .candle-flame.out {
+            opacity: 0;
+            transform: scale(0);
+            animation: none;
+        }
+
+        /* Fumée quand la bougie s'éteint */
+        @keyframes smokeRise {
+            0% { opacity: 0.8; transform: translateY(0) scale(0.5); }
+            100% { opacity: 0; transform: translateY(-35px) scale(2); }
+        }
+        .smoke-puff {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .smoke-puff.active {
+            animation: smokeRise 1.2s ease-out forwards;
+        }
+
+        /* Ballons flottants */
+        @keyframes balloonFloat {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-18px) rotate(3deg); }
+        }
+        .balloon-item {
+            animation: balloonFloat 3.5s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .balloon-item:hover {
+            transform: scale(1.12) !important;
+        }
+
+        /* Éclatement de ballon */
+        @keyframes popAnim {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.5; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .balloon-popped {
+            animation: popAnim 0.25s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* Boîte cadeau qui tremble */
+        @keyframes giftShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-6deg) scale(1.05); }
+            40% { transform: rotate(6deg) scale(1.05); }
+            60% { transform: rotate(-4deg) scale(1.05); }
+            80% { transform: rotate(4deg) scale(1.05); }
+        }
+        .gift-box:hover:not(.opened) {
+            animation: giftShake 0.6s ease-in-out infinite;
+        }
+
+        /* Couvercle du cadeau qui s'envole */
+        .gift-lid {
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+        }
+        .gift-box.opened .gift-lid {
+            transform: translateY(-90px) rotate(-25deg) scale(0.9);
+            opacity: 0;
+        }
+
+        /* Apparition des cartes postales */
+        @keyframes cardPopIn {
+            0% { opacity: 0; transform: scale(0.7) translateY(20px) rotate(-4deg); }
+            100% { opacity: 1; transform: scale(1) translateY(0) rotate(var(--rot, 0deg)); }
+        }
+        .wish-card {
+            animation: cardPopIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Glassmorphism doux */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+        }
+    </style>
+</head>
+<body class="text-slate-800 relative selection:bg-zoe-pink selection:text-white">
+
+    <!-- Canvas global pour les confettis et feux d'artifice -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Bouton flottant Audio / Musique -->
+    <div class="fixed top-4 right-4 z-40 flex items-center gap-2">
+        <button id="audio-toggle-btn" onclick="toggleAudio()" class="glass-panel shadow-lg hover:shadow-xl p-3 rounded-full flex items-center justify-center text-pink-600 transition transform hover:scale-105 active:scale-95" title="Son">
+            <span id="audio-icon" class="text-xl">🔊</span>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. ÉCRAN D'ACCUEIL MINIMALISTE             -->
+    <!-- ========================================== -->
+    <header class="relative pt-14 pb-8 px-4 text-center max-w-4xl mx-auto">
+        <!-- Grand Titre Animé -->
+        <h1 class="font-pacifico text-5xl sm:text-7xl md:text-8xl text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-amber-500 drop-shadow-sm py-3 animate-title leading-tight">
+            Joyeux Anniversaire Zoé ! 🎂
+        </h1>
+
+        <!-- Bouton d'action unique -->
+        <div class="mt-6 flex justify-center">
+            <button onclick="burstConfetti(window.innerWidth / 2, window.innerHeight / 3, 120); playBirthdayMelody()" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-fredoka font-semibold text-xl px-8 py-3.5 rounded-full shadow-lg shadow-pink-300/50 transition transform hover:scale-105 active:scale-95 flex items-center gap-2">
+                <span>✨</span> Fêter
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 space-y-10 pb-20">
+
+        <!-- ========================================== -->
+        <!-- 2. GÂTEAU D'ANNIVERSAIRE INTERACTIF        -->
+        <!-- ========================================== -->
+        <section id="cake-section" class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl text-center relative overflow-hidden">
+            <!-- Illustration SVG du Gâteau Interactif -->
+            <div class="my-2 flex justify-center items-center">
+                <svg id="birthday-cake-svg" viewBox="0 0 400 280" class="w-full max-w-md h-auto drop-shadow-md">
+                    <!-- Assiette -->
+                    <ellipse cx="200" cy="255" rx="175" ry="18" fill="#E2E8F0" />
+                    <ellipse cx="200" cy="251" rx="165" ry="14" fill="#F8FAFC" />
+
+                    <!-- Étage inférieur du gâteau (Fraise / Rose) -->
+                    <rect x="65" y="175" width="270" height="75" rx="18" fill="#FF85A1" />
+                    <path d="M65 190 Q98 212 132 190 T200 190 T268 190 T335 190 L335 175 Q335 165 320 165 L80 165 Q65 165 65 175 Z" fill="#FFF0F5" />
+                    <!-- Perles décoratives -->
+                    <circle cx="95" cy="225" r="5" fill="#FFD166" />
+                    <circle cx="145" cy="225" r="5" fill="#FFD166" />
+                    <circle cx="200" cy="225" r="5" fill="#FFD166" />
+                    <circle cx="255" cy="225" r="5" fill="#FFD166" />
+                    <circle cx="305" cy="225" r="5" fill="#FFD166" />
+
+                    <!-- Étage supérieur du gâteau (Lavande / Vanille) -->
+                    <rect x="105" y="110" width="190" height="62" rx="15" fill="#C77DFF" />
+                    <path d="M105 123 Q136 142 168 123 T232 123 T295 123 L295 110 Q295 100 280 100 L120 100 Q105 100 105 110 Z" fill="#FFFFFF" />
+                    <!-- Vermicelles colorés -->
+                    <rect x="130" y="148" width="10" height="4" rx="2" fill="#FFD166" transform="rotate(20 130 148)" />
+                    <rect x="175" y="152" width="10" height="4" rx="2" fill="#06D6A0" transform="rotate(-15 175 152)" />
+                    <rect x="220" y="146" width="10" height="4" rx="2" fill="#FF6B9E" transform="rotate(30 220 146)" />
+                    <rect x="260" y="151" width="10" height="4" rx="2" fill="#FFD166" transform="rotate(-25 260 151)" />
+
+                    <!-- Groupe des 5 Bougies Interactives -->
+                    <g id="candles-group">
+                        <!-- Bougie 1 -->
+                        <g class="candle cursor-pointer" data-index="0" onclick="blowCandle(0)">
+                            <rect x="128" y="62" width="12" height="40" rx="4" fill="#FFD166" />
+                            <line x1="128" y1="72" x2="140" y2="78" stroke="#FF8E72" stroke-width="3" />
+                            <line x1="128" y1="86" x2="140" y2="92" stroke="#FF8E72" stroke-width="3" />
+                            <line x1="134" y1="56" x2="134" y2="62" stroke="#475569" stroke-width="2" />
+                            <!-- Zone de clic élargie -->
+                            <circle cx="134" cy="48" r="18" fill="transparent" />
+                            <!-- Flamme -->
+                            <path id="flame-0" class="candle-flame" d="M134 30 C142 42 142 54 134 56 C126 54 126 42 134 30 Z" fill="#FF9F1C" />
+                            <path id="flame-inner-0" class="candle-flame" d="M134 38 C138 45 138 52 134 54 C130 52 130 45 134 38 Z" fill="#FFF3B0" />
+                            <!-- Fumée -->
+                            <circle id="smoke-0" class="smoke-puff" cx="134" cy="45" r="6" fill="#CBD5E1" />
+                        </g>
+
+                        <!-- Bougie 2 -->
+                        <g class="candle cursor-pointer" data-index="1" onclick="blowCandle(1)">
+                            <rect x="161" y="58" width="12" height="44" rx="4" fill="#06D6A0" />
+                            <line x1="161" y1="70" x2="173" y2="76" stroke="#FFFFFF" stroke-width="3" />
+                            <line x1="161" y1="84" x2="173" y2="90" stroke="#FFFFFF" stroke-width="3" />
+                            <line x1="167" y1="52" x2="167" y2="58" stroke="#475569" stroke-width="2" />
+                            <circle cx="167" cy="44" r="18" fill="transparent" />
+                            <path id="flame-1" class="candle-flame" d="M167 26 C175 38 175 50 167 52 C159 50 159 38 167 26 Z" fill="#FF9F1C" />
+                            <path id="flame-inner-1" class="candle-flame" d="M167 34 C171 41 171 48 167 50 C163 48 163 41 167 34 Z" fill="#FFF3B0" />
+                            <circle id="smoke-1" class="smoke-puff" cx="167" cy="41" r="6" fill="#CBD5E1" />
+                        </g>
+
+                        <!-- Bougie 3 (Centrale) -->
+                        <g class="candle cursor-pointer" data-index="2" onclick="blowCandle(2)">
+                            <rect x="194" y="54" width="12" height="48" rx="4" fill="#FF6B9E" />
+                            <line x1="194" y1="68" x2="206" y2="74" stroke="#FFD166" stroke-width="3" />
+                            <line x1="194" y1="84" x2="206" y2="90" stroke="#FFD166" stroke-width="3" />
+                            <line x1="200" y1="48" x2="200" y2="54" stroke="#475569" stroke-width="2" />
+                            <circle cx="200" cy="40" r="18" fill="transparent" />
+                            <path id="flame-2" class="candle-flame" d="M200 22 C208 34 208 46 200 48 C192 46 192 34 200 22 Z" fill="#FF9F1C" />
+                            <path id="flame-inner-2" class="candle-flame" d="M200 30 C204 37 204 44 200 46 C196 44 196 37 200 30 Z" fill="#FFF3B0" />
+                            <circle id="smoke-2" class="smoke-puff" cx="200" cy="37" r="6" fill="#CBD5E1" />
+                        </g>
+
+                        <!-- Bougie 4 -->
+                        <g class="candle cursor-pointer" data-index="3" onclick="blowCandle(3)">
+                            <rect x="227" y="58" width="12" height="44" rx="4" fill="#4CC9F0" />
+                            <line x1="227" y1="70" x2="239" y2="76" stroke="#FFFFFF" stroke-width="3" />
+                            <line x1="227" y1="84" x2="239" y2="90" stroke="#FFFFFF" stroke-width="3" />
+                            <line x1="233" y1="52" x2="233" y2="58" stroke="#475569" stroke-width="2" />
+                            <circle cx="233" cy="44" r="18" fill="transparent" />
+                            <path id="flame-3" class="candle-flame" d="M233 26 C241 38 241 50 233 52 C225 50 225 38 233 26 Z" fill="#FF9F1C" />
+                            <path id="flame-inner-3" class="candle-flame" d="M233 34 C237 41 237 48 233 50 C229 48 229 41 233 34 Z" fill="#FFF3B0" />
+                            <circle id="smoke-3" class="smoke-puff" cx="233" cy="41" r="6" fill="#CBD5E1" />
+                        </g>
+
+                        <!-- Bougie 5 -->
+                        <g class="candle cursor-pointer" data-index="4" onclick="blowCandle(4)">
+                            <rect x="260" y="62" width="12" height="40" rx="4" fill="#FF8E72" />
+                            <line x1="260" y1="72" x2="272" y2="78" stroke="#FFF3B0" stroke-width="3" />
+                            <line x1="260" y1="86" x2="272" y2="92" stroke="#FFF3B0" stroke-width="3" />
+                            <line x1="266" y1="56" x2="266" y2="62" stroke="#475569" stroke-width="2" />
+                            <circle cx="266" cy="48" r="18" fill="transparent" />
+                            <path id="flame-4" class="candle-flame" d="M266 30 C274 42 274 54 266 56 C258 54 258 42 266 30 Z" fill="#FF9F1C" />
+                            <path id="flame-inner-4" class="candle-flame" d="M266 38 C270 45 270 52 266 54 C262 52 262 45 266 38 Z" fill="#FFF3B0" />
+                            <circle id="smoke-4" class="smoke-puff" cx="266" cy="45" r="6" fill="#CBD5E1" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Badge court une fois toutes les bougies soufflées -->
+            <div id="wish-granted-banner" class="hidden mb-4 inline-block px-6 py-2 rounded-full bg-gradient-to-r from-pink-100 to-amber-100 border border-pink-300 text-pink-600 font-fredoka text-xl font-bold animate-bounce">
+                🌟 Vœu exaucé ! 🌟
+            </div>
+
+            <!-- Boutons courts du gâteau -->
+            <div class="flex justify-center gap-4 mt-2">
+                <button id="blow-all-btn" onclick="blowNextCandle()" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-fredoka font-semibold text-lg px-7 py-3 rounded-full shadow-lg transition transform hover:scale-105 active:scale-95 flex items-center gap-2">
+                    <span>🌬️</span> Souffler
+                </button>
+                <button id="relight-btn" onclick="relightCandles()" class="hidden bg-amber-400 hover:bg-amber-500 text-slate-900 font-fredoka font-semibold text-lg px-7 py-3 rounded-full shadow-md transition transform hover:scale-105 active:scale-95 flex items-center gap-2">
+                    <span>🔥</span> Rallumer
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. BALLONS FLOTTANTS À ÉCLATER             -->
+        <!-- ========================================== -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl text-center">
+            <!-- Grille de ballons interactifs -->
+            <div id="balloons-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 min-h-[160px] items-center">
+                <!-- Généré dynamiquement par JS -->
+            </div>
+
+            <div class="mt-4">
+                <button onclick="resetBalloons()" class="text-lg bg-purple-100 hover:bg-purple-200 text-purple-700 w-10 h-10 rounded-full inline-flex items-center justify-center transition transform hover:rotate-180" title="Regonfler">
+                    🔄
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. CADEAU SURPRISE INTERACTIF              -->
+        <!-- ========================================== -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl text-center relative overflow-hidden">
+            <div class="flex flex-col items-center justify-center min-h-[200px]">
+                <!-- Boîte Cadeau SVG -->
+                <div id="gift-box" onclick="openGift()" class="gift-box cursor-pointer relative w-40 h-40 flex items-center justify-center select-none" title="Ouvrir">
+                    <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl overflow-visible">
+                        <!-- Corps de la boîte -->
+                        <rect x="35" y="80" width="130" height="100" rx="12" fill="#FF6B9E" />
+                        <!-- Ruban vertical -->
+                        <rect x="88" y="80" width="24" height="100" fill="#FFD166" />
+                        <!-- Ombre sous le couvercle -->
+                        <rect x="35" y="80" width="130" height="10" fill="#E05283" />
+
+                        <!-- Couvercle + Nœud -->
+                        <g class="gift-lid">
+                            <rect x="25" y="55" width="150" height="28" rx="8" fill="#FF85B3" />
+                            <rect x="88" y="55" width="24" height="28" fill="#FFD166" />
+                            <!-- Boucles du nœud -->
+                            <path d="M100 55 C75 20 45 45 88 55 Z" fill="#FFC300" />
+                            <path d="M100 55 C125 20 155 45 112 55 Z" fill="#FFC300" />
+                            <circle cx="100" cy="55" r="8" fill="#FFB703" />
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Contenu révélé ultra-court -->
+                <div id="gift-reveal" class="hidden mx-auto p-6 rounded-3xl bg-gradient-to-br from-amber-50 via-pink-50 to-purple-50 border-2 border-amber-300 shadow-inner wish-card">
+                    <h3 class="font-pacifico text-3xl sm:text-4xl text-pink-600">
+                        🎉 Surprise Zoé !
+                    </h3>
+                    <button onclick="triggerFireworksShow()" class="mt-4 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-fredoka font-semibold px-6 py-2 rounded-full shadow hover:scale-105 transition text-base">
+                        🎆 Encore !
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- SCRIPT INTERACTIF COMPLET                  -->
+    <!-- ========================================== -->
+    <script>
+        /* -----------------------------------------------------------
+           1. SYSTÈME AUDIO (WEB AUDIO API - SANS FICHIER EXTERNE)
+        ----------------------------------------------------------- */
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleAudio() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('audio-icon');
+            if (isMuted) {
+                icon.textContent = '🔇';
+            } else {
+                initAudio();
+                icon.textContent = '🔊';
+                playPopSound(523.25);
+            }
+        }
+
+        // Petit son "Pop" joyeux pour les ballons et clics
+        function playPopSound(freq = 450) {
+            if (isMuted) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.8, audioCtx.currentTime + 0.12);
+
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } catch (e) {}
+        }
+
+        // Son de souffle doux quand on éteint une bougie
+        function playBlowSound() {
+            if (isMuted) return;
+            try {
+                initAudio();
+                const bufferSize = audioCtx.sampleRate * 0.25;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 600;
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start();
+            } catch (e) {}
+        }
+
+        // Mélodie "Joyeux Anniversaire" synthétisée
+        let isPlayingSong = false;
+        function playBirthdayMelody() {
+            if (isMuted || isPlayingSong) return;
+            try {
+                initAudio();
+                isPlayingSong = true;
+
+                // Notes de "Joyeux Anniversaire" (fréquence en Hz, durée en secondes)
+                const notes = [
+                    { f: 261.63, d: 0.3 }, { f: 261.63, d: 0.15 }, { f: 293.66, d: 0.45 }, { f: 261.63, d: 0.45 }, { f: 349.23, d: 0.45 }, { f: 329.63, d: 0.8 },
+                    { f: 261.63, d: 0.3 }, { f: 261.63, d: 0.15 }, { f: 293.66, d: 0.45 }, { f: 261.63, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 349.23, d: 0.8 },
+                    { f: 261.63, d: 0.3 }, { f: 261.63, d: 0.15 }, { f: 523.25, d: 0.45 }, { f: 440.00, d: 0.45 }, { f: 349.23, d: 0.45 }, { f: 329.63, d: 0.45 }, { f: 293.66, d: 0.7 },
+                    { f: 466.16, d: 0.3 }, { f: 466.16, d: 0.15 }, { f: 440.00, d: 0.45 }, { f: 349.23, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 349.23, d: 0.9 }
+                ];
+
+                let time = audioCtx.currentTime + 0.05;
+                notes.forEach(note => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(note.f, time);
+
+                    gain.gain.setValueAtTime(0.001, time);
+                    gain.gain.linearRampToValueAtTime(0.22, time + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + note.d);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(time);
+                    osc.stop(time + note.d + 0.02);
+
+                    time += note.d + 0.05;
+                });
+
+                setTimeout(() => { isPlayingSong = false; }, (time - audioCtx.currentTime) * 1000);
+            } catch (e) {
+                isPlayingSong = false;
+            }
+        }
+
+        /* -----------------------------------------------------------
+           2. CANVAS DE CONFETTIS & FEUX D'ARTIFICE INTERACTIFS
+        ----------------------------------------------------------- */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const colors = ['#FF6B9E', '#FFD166', '#06D6A0', '#B388EB', '#FF8E72', '#4CC9F0'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, isFirework = false) {
+                this.x = x;
+                this.y = y;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.size = Math.random() * 8 + 5;
+                this.shape = Math.random() > 0.4 ? 'rect' : 'circle';
+                
+                if (isFirework) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 8 + 3;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.gravity = 0.15;
+                    this.decay = 0.015;
+                } else {
+                    this.vx = (Math.random() - 0.5) * 10;
+                    this.vy = Math.random() * -8 - 2;
+                    this.gravity = 0.22;
+                    this.decay = 0.008;
+                }
+                this.alpha = 1;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 10;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.vx *= 0.98;
+                this.rotation += this.rotationSpeed;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+
+                if (this.shape === 'rect') {
+                    ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function burstConfetti(x, y, count = 45, isFirework = false) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, isFirework));
+            }
+        }
+
+        // Pluie continue légère en arrière-plan
+        setInterval(() => {
+            if (particles.length < 180) {
+                const p = new Particle(Math.random() * canvas.width, -10, false);
+                p.vy = Math.random() * 2 + 1;
+                p.vx = (Math.random() - 0.5) * 2;
+                p.gravity = 0.02;
+                p.decay = 0.003;
+                particles.push(p);
+            }
+        }, 250);
+
+        // Clic n'importe où sur la page -> explosion de confettis
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button, input, textarea, .candle, .balloon-item, #gift-box')) return;
+            burstConfetti(e.clientX, e.clientY, 35);
+            playPopSound(400 + Math.random() * 200);
+        });
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].alpha <= 0 || particles[i].y > canvas.height + 30) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        /* -----------------------------------------------------------
+           3. LOGIQUE DU GÂTEAU ET DES BOUGIES
+        ----------------------------------------------------------- */
+        const candlesState = [true, true, true, true, true];
+
+        function blowCandle(index) {
+            if (!candlesState[index]) return;
+            candlesState[index] = false;
+
+            // Éteindre la flamme
+            document.getElementById(`flame-${index}`).classList.add('out');
+            document.getElementById(`flame-inner-${index}`).classList.add('out');
+
+            // Animer la fumée
+            const smoke = document.getElementById(`smoke-${index}`);
+            smoke.classList.remove('active');
+            void smoke.offsetWidth; // reset animation
+            smoke.classList.add('active');
+
+            playBlowSound();
+
+            // Vérifier si toutes les bougies sont éteintes
+            if (candlesState.every(state => !state)) {
+                celebrateAllCandlesBlown();
+            }
+        }
+
+        function blowNextCandle() {
+            const nextIndex = candlesState.findIndex(state => state === true);
+            if (nextIndex !== -1) {
+                blowCandle(nextIndex);
+            }
+        }
+
+        function celebrateAllCandlesBlown() {
+            const rect = document.getElementById('birthday-cake-svg').getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 3;
+
+            burstConfetti(centerX, centerY, 130, true);
+            playBirthdayMelody();
+
+            document.getElementById('wish-granted-banner').classList.remove('hidden');
+            document.getElementById('blow-all-btn').classList.add('hidden');
+            document.getElementById('relight-btn').classList.remove('hidden');
+        }
+
+        function relightCandles() {
+            for (let i = 0; i < candlesState.length; i++) {
+                candlesState[i] = true;
+                document.getElementById(`flame-${i}`).classList.remove('out');
+                document.getElementById(`flame-inner-${i}`).classList.remove('out');
+                document.getElementById(`smoke-${i}`).classList.remove('active');
+            }
+            document.getElementById('wish-granted-banner').classList.add('hidden');
+            document.getElementById('blow-all-btn').classList.remove('hidden');
+            document.getElementById('relight-btn').classList.add('hidden');
+            playPopSound(600);
+        }
+
+        /* -----------------------------------------------------------
+           4. BALLONS FLOTTANTS INTERACTIFS
+        ----------------------------------------------------------- */
+        const balloonsData = [
+            { color: '#FF6B9E', compliment: 'Rayonnante ✨' },
+            { color: '#B388EB', compliment: 'Incroyable 💖' },
+            { color: '#FFD166', compliment: 'Géniale 🌟' },
+            { color: '#06D6A0', compliment: 'Unique 🦋' },
+            { color: '#FF8E72', compliment: 'Joyeuse 🎈' },
+            { color: '#4CC9F0', compliment: 'Top 🔥' }
+        ];
+
+        function renderBalloons() {
+            const grid = document.getElementById('balloons-grid');
+            grid.innerHTML = '';
+
+            balloonsData.forEach((b, idx) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center justify-center min-h-[140px]';
+                wrapper.innerHTML = `
+                    <div id="balloon-${idx}" onclick="popBalloon(${idx}, event)" style="animation-delay: ${idx * 0.35}s" class="balloon-item flex flex-col items-center">
+                        <svg width="80" height="110" viewBox="0 0 90 120" class="drop-shadow-md">
+                            <path d="M45 10 C20 10 10 32 10 52 C10 74 35 90 45 95 C55 90 80 74 80 52 C80 32 70 10 45 10 Z" fill="${b.color}" />
+                            <ellipse cx="30" cy="35" rx="7" ry="13" fill="rgba(255,255,255,0.45)" transform="rotate(-20 30 35)" />
+                            <polygon points="41,95 49,95 45,101" fill="${b.color}" />
+                            <path d="M45 101 Q40 110 47 118" stroke="#94A3B8" stroke-width="2" fill="none" />
+                        </svg>
+                    </div>
+                    <div id="balloon-msg-${idx}" class="hidden px-4 py-2.5 rounded-2xl bg-white border-2 border-pink-200 shadow-sm text-base font-fredoka font-bold text-slate-700 wish-card">
+                        ${b.compliment}
+                    </div>
+                `;
+                grid.appendChild(wrapper);
+            });
+        }
+
+        function popBalloon(idx, event) {
+            const balloonEl = document.getElementById(`balloon-${idx}`);
+            const msgEl = document.getElementById(`balloon-msg-${idx}`);
+
+            balloonEl.classList.add('balloon-popped');
+            playPopSound(650 + idx * 40);
+
+            const rect = balloonEl.getBoundingClientRect();
+            burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 30);
+
+            setTimeout(() => {
+                balloonEl.classList.add('hidden');
+                msgEl.classList.remove('hidden');
+            }, 220);
+        }
+
+        function resetBalloons() {
+            renderBalloons();
+            playPopSound(480);
+        }
+
+        /* -----------------------------------------------------------
+           5. CADEAU SURPRISE & FEU D'ARTIFICE
+        ----------------------------------------------------------- */
+        let isGiftOpened = false;
+
+        function openGift() {
+            if (isGiftOpened) return;
+            isGiftOpened = true;
+
+            const giftBox = document.getElementById('gift-box');
+            giftBox.classList.add('opened');
+            playPopSound(587.33);
+
+            setTimeout(() => {
+                giftBox.classList.add('hidden');
+                document.getElementById('gift-reveal').classList.remove('hidden');
+                triggerFireworksShow();
+            }, 550);
+        }
+
+        function triggerFireworksShow() {
+            playBirthdayMelody();
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * (canvas.width * 0.7) + canvas.width * 0.15;
+                    const y = Math.random() * (canvas.height * 0.4) + canvas.height * 0.15;
+                    burstConfetti(x, y, 70, true);
+                    playPopSound(500 + i * 70);
+                }, i * 350);
+            }
+        }
+
+        /* -----------------------------------------------------------
+           INITIALISATION AU CHARGEMENT DE LA PAGE
+        ----------------------------------------------------------- */
+        window.onload = function () {
+            renderBalloons();
+            animateParticles();
+
+            // Salve de bienvenue au chargement
+            setTimeout(() => {
+                burstConfetti(window.innerWidth * 0.3, window.innerHeight * 0.25, 50);
+                burstConfetti(window.innerWidth * 0.7, window.innerHeight * 0.25, 50);
+            }, 400);
+        };
+    </script>
+</body>
+</html>
